@@ -1,0 +1,14 @@
+# Scheduled GitLab pipeline that pings Picokoi (https://picokoi.com).
+# Add a masked CI/CD variable PICOKOI_PING_URL and a pipeline schedule
+# (Build > Pipeline schedules) matching the Picokoi check's cron.
+nightly:
+  image: alpine:3.22
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  script:
+    - echo "replace with your job"
+  after_script:
+    # after_script runs after success and failure; CI_JOB_STATUS tells them apart.
+    - apk add --no-cache curl >/dev/null
+    - url="$PICOKOI_PING_URL"; [ "$CI_JOB_STATUS" = success ] || url="$url/fail"
+    - curl -fsS -m 10 --retry 5 --retry-connrefused -o /dev/null "$url"

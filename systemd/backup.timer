@@ -1,0 +1,14 @@
+# Starts backup.service every night at 03:00. Create the Picokoi check with the
+# same schedule ("0 3 * * *", UTC) and a grace window that covers the backup's
+# run time plus RandomizedDelaySec.
+
+[Unit]
+Description=Nightly backup timer
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 UTC
+RandomizedDelaySec=5m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

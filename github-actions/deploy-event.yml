@@ -1,0 +1,26 @@
+# Copy to .github/workflows/deploy.yml. Sends a Picokoi event (https://picokoi.com)
+# to your Slack, Discord, Teams, Telegram, email or webhook after every deploy,
+# success or failure, with the commit and a link to the run. Store an event
+# source's URL as the repository secret PICOKOI_EVENT_URL.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "replace with your deploy"
+
+      - uses: AbelNavarro/picokoi-ping-action@v1
+        if: always()
+        with:
+          event-url: ${{ secrets.PICOKOI_EVENT_URL }}
+          notify-on: always
+          title: "Deploy ${{ job.status }}: ${{ github.repository }}"

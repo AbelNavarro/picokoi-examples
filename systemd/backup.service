@@ -1,0 +1,17 @@
+# A oneshot job that pings Picokoi (https://picokoi.com) when it succeeds and
+# pings /fail when it fails. Put the ping URL in the environment file:
+#   /etc/picokoi/backup.env:  PICOKOI_PING_URL=https://ping.picokoi.com/<token>
+# (chmod 600: anyone who has the URL can ping the check)
+
+[Unit]
+Description=Nightly backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/picokoi/backup.env
+ExecStart=/usr/local/bin/backup.sh
+# Runs after ExecStart; $SERVICE_RESULT is "success" only if it succeeded.
+# $$ passes a literal $ to the shell instead of letting systemd expand it.
+ExecStopPost=/bin/sh -c 'u="$$PICOKOI_PING_URL"; [ "$$SERVICE_RESULT" = success ] || u="$$u/fail"; curl -fsS -m 10 --retry 5 --retry-connrefused -o /dev/null "$$u"'

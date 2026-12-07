@@ -1,0 +1,32 @@
+# Kubernetes CronJob that pings Picokoi (https://picokoi.com) after each run.
+# kubectl create secret generic picokoi --from-literal=ping-url='https://ping.picokoi.com/<token>'
+# If the cluster stops scheduling the job, no ping arrives and Picokoi alerts.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-report
+spec:
+  schedule: "0 3 * * *"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: report
+              image: alpine:3.22
+              env:
+                - name: PICOKOI_PING_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: picokoi
+                      key: ping-url
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  apk add --no-cache curl >/dev/null
+                  if echo "replace with your job"; then url="$PICOKOI_PING_URL"; else url="$PICOKOI_PING_URL/fail"; fi
+                  curl -fsS -m 10 --retry 5 --retry-connrefused -o /dev/null "$url"

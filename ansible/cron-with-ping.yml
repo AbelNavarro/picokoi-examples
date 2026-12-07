@@ -1,0 +1,20 @@
+# Installs a cron job that pings Picokoi (https://picokoi.com) when it succeeds.
+# ansible-playbook -i hosts cron-with-ping.yml -e picokoi_ping_url=https://ping.picokoi.com/<token>
+# Keep the URL in Ansible Vault in real inventories: anyone who has it can ping the check.
+- name: Nightly backup with a Picokoi heartbeat
+  hosts: all
+  become: true
+  tasks:
+    - name: Install curl
+      ansible.builtin.package:
+        name: curl
+        state: present
+
+    - name: Schedule the backup
+      ansible.builtin.cron:
+        name: nightly-backup
+        minute: "0"
+        hour: "3"
+        job: >-
+          /usr/local/bin/backup.sh &&
+          curl -fsS -m 10 --retry 5 --retry-connrefused -o /dev/null '{{ picokoi_ping_url }}'
