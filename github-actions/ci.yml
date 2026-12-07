@@ -1,0 +1,28 @@
+# Copy the last step into your existing CI workflow. Picokoi (https://picokoi.com)
+# sends one event to your Slack, Discord, Teams, Telegram, email or webhook when
+# a push or pull request build fails, with the branch, commit and a link to the
+# run. Store an event source's URL as the repository secret PICOKOI_EVENT_URL.
+# Builds on push have no schedule, so they use an event, not a heartbeat check.
+# Action: https://github.com/AbelNavarro/picokoi-ping-action
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "replace with your build and tests"
+
+      # Last step, with if: always(): an event when the build failed.
+      # notify-on: always reports every build instead.
+      - uses: AbelNavarro/picokoi-ping-action@v1
+        if: always()
+        with:
+          event-url: ${{ secrets.PICOKOI_EVENT_URL }}
