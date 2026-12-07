@@ -1,0 +1,11 @@
+# Picokoi heartbeat pings from cron. https://picokoi.com
+# Each check has a secret ping URL: https://ping.picokoi.com/<token>
+# Picokoi alerts when a ping reports failure, or when none arrives on schedule.
+
+PICOKOI_PING_URL=https://ping.picokoi.com/<token>
+
+# Ping only when the job succeeded: a failed or missing run alerts at the deadline.
+0 3 * * * /usr/local/bin/backup.sh && curl -fsS -m 10 --retry 5 --retry-connrefused -o /dev/null "$PICOKOI_PING_URL"
+
+# Report failure right away too, with the wrapper in this folder.
+30 3 * * * /usr/local/bin/picokoi-run.sh /usr/local/bin/sync.sh
